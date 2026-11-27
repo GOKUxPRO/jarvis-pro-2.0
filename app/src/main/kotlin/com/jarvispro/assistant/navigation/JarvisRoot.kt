@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -29,6 +28,7 @@ import com.jarvispro.feature.home.HomeRoot
 import com.jarvispro.feature.models.ModelsRoot
 import com.jarvispro.feature.settings.SettingsRoot
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 
 @Serializable
 object HomeRoute
@@ -53,11 +53,21 @@ private data class TopLevelDestination(
     val matches: (NavDestination) -> Boolean,
 )
 
+/**
+ * Type-safe routes use their serial name as the route string, optionally followed by
+ * "/?arg={arg}" for arguments. Matching on that name avoids depending on a specific
+ * navigation API overload.
+ */
+private inline fun <reified T : Any> NavDestination.isRoute(): Boolean {
+    val baseRoute = route?.substringBefore('/')?.substringBefore('?') ?: return false
+    return baseRoute == serializer<T>().descriptor.serialName
+}
+
 private val topLevelDestinations = listOf(
-    TopLevelDestination(HomeRoute, "Home", Icons.Filled.Home) { it.hasRoute<HomeRoute>() },
-    TopLevelDestination(ChatRoute(), "Chat", Icons.AutoMirrored.Filled.Chat) { it.hasRoute<ChatRoute>() },
-    TopLevelDestination(ModelsRoute, "Models", Icons.Filled.SmartToy) { it.hasRoute<ModelsRoute>() },
-    TopLevelDestination(SettingsRoute, "Settings", Icons.Filled.Settings) { it.hasRoute<SettingsRoute>() },
+    TopLevelDestination(HomeRoute, "Home", Icons.Filled.Home) { it.isRoute<HomeRoute>() },
+    TopLevelDestination(ChatRoute(), "Chat", Icons.AutoMirrored.Filled.Chat) { it.isRoute<ChatRoute>() },
+    TopLevelDestination(ModelsRoute, "Models", Icons.Filled.SmartToy) { it.isRoute<ModelsRoute>() },
+    TopLevelDestination(SettingsRoute, "Settings", Icons.Filled.Settings) { it.isRoute<SettingsRoute>() },
 )
 
 @Composable

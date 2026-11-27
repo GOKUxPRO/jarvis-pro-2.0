@@ -58,6 +58,10 @@ and a downloadable APK artifact.
   because Maven Central returned HTTP 429 (Too Many Requests) while resolving
   `kotlin-serialization-compiler-plugin-embeddable:2.0.21`. This is a transient network limit, not a code error.
   The fix is to re-run the job. **Not yet verified by a new run.**
+- **Fifth CI run: all library and feature modules assembled (`assembleDebug`). The only error was in `:app`.**
+  `JarvisRoot.kt` called `NavDestination.hasRoute(KClass)`, which does not resolve to a typed overload in
+  navigation-compose 2.8.5. Replaced it with reified `hasRoute<T>()` checks, one per top-level tab, imported from
+  `androidx.navigation`. **Not yet verified by a new run.** The next run will show whether `:app` and the APK succeed.
 
 ## Build risks to check first in the CI log
 
