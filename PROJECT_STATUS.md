@@ -42,6 +42,10 @@ and a downloadable APK artifact.
 - **`koin-android` was not declared directly.** `androidContext` in `JarvisApp` comes from it. Declared in `:app`
   and in the version catalog.
 - **Gradle wrapper was missing.** Added as described above.
+- **First CI run failed in `android-actions/setup-android@v3`.** The action runs `sdkmanager tools` internally,
+  and that package no longer exists, so the step exited 1 before Gradle ran. The wrapper-validation step passed
+  on that run. Fix: removed the action and call the runner's preinstalled `$ANDROID_HOME/cmdline-tools/latest`
+  sdkmanager directly to accept licenses and install the three packages. **Not yet verified by a new run.**
 
 ## Build risks to check first in the CI log
 
