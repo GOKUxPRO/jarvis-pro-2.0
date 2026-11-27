@@ -50,6 +50,14 @@ and a downloadable APK artifact.
   and reported three `Unresolved reference 'clip'` errors in `Components.kt`. `clip` is in
   `androidx.compose.ui.draw`, not `androidx.compose.ui`. Fixed the import. Other modules have not been compiled yet,
   because the build stops at the first failing module. **Not yet verified by a new run.**
+- **Third CI run compiled `:core:design-system` and failed in `:feature:home`.** `OrbCanvas.kt` used `by` delegates on
+  `State` values without importing `androidx.compose.runtime.getValue`. Added the import. Checked all other files with
+  `by` delegates: they already import it. **Not yet verified by a new run.**
+- **Fourth CI run compiled every library and feature module** (`core:common`, `core:data`, `core:design-system`,
+  `feature:chat`, `feature:models`, `feature:home`, `feature:settings`). It then failed at `:app:compileDebugKotlin`
+  because Maven Central returned HTTP 429 (Too Many Requests) while resolving
+  `kotlin-serialization-compiler-plugin-embeddable:2.0.21`. This is a transient network limit, not a code error.
+  The fix is to re-run the job. **Not yet verified by a new run.**
 
 ## Build risks to check first in the CI log
 
