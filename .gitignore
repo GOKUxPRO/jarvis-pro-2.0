@@ -1,0 +1,16 @@
+# Gradle and build output
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local machine files
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Native and signing secrets must never be committed
+*.jks
+*.keystore
+keystore.properties
