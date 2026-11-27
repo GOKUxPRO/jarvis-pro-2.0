@@ -15,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -47,13 +49,15 @@ private data class TopLevelDestination(
     val route: Any,
     val label: String,
     val icon: ImageVector,
+    /** Checks whether a back stack destination belongs to this tab, using the typed route class. */
+    val matches: (NavDestination) -> Boolean,
 )
 
 private val topLevelDestinations = listOf(
-    TopLevelDestination(HomeRoute, "Home", Icons.Filled.Home),
-    TopLevelDestination(ChatRoute(), "Chat", Icons.AutoMirrored.Filled.Chat),
-    TopLevelDestination(ModelsRoute, "Models", Icons.Filled.SmartToy),
-    TopLevelDestination(SettingsRoute, "Settings", Icons.Filled.Settings),
+    TopLevelDestination(HomeRoute, "Home", Icons.Filled.Home) { it.hasRoute<HomeRoute>() },
+    TopLevelDestination(ChatRoute(), "Chat", Icons.AutoMirrored.Filled.Chat) { it.hasRoute<ChatRoute>() },
+    TopLevelDestination(ModelsRoute, "Models", Icons.Filled.SmartToy) { it.hasRoute<ModelsRoute>() },
+    TopLevelDestination(SettingsRoute, "Settings", Icons.Filled.Settings) { it.hasRoute<SettingsRoute>() },
 )
 
 @Composable
@@ -66,9 +70,7 @@ fun JarvisRoot() {
         bottomBar = {
             NavigationBar {
                 topLevelDestinations.forEach { destination ->
-                    val selected = currentDestination?.hierarchy?.any {
-                        it.hasRoute(destination.route::class)
-                    } == true
+                    val selected = currentDestination?.hierarchy?.any(destination.matches) == true
 
                     NavigationBarItem(
                         selected = selected,
