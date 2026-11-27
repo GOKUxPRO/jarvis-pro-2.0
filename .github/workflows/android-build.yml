@@ -33,13 +33,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # The runner image has an Android SDK, but pin the exact packages this project needs.
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # The runner image already has the Android SDK at $ANDROID_HOME. android-actions/setup-android@v3
+      # failed here (it runs `sdkmanager tools`, which no longer exists), so use the preinstalled
+      # sdkmanager directly and install only the packages this project needs.
       - name: Install Android SDK packages
         run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found at $SDKMANAGER"
+            ls -la "$ANDROID_HOME" || true
+            exit 1
+          fi
+          # Accept licenses. `yes` gets SIGPIPE when sdkmanager exits, so ignore that status.
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       # Caches the Gradle distribution and dependencies between runs.
       - name: Set up Gradle
