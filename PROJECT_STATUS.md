@@ -46,6 +46,10 @@ and a downloadable APK artifact.
   and that package no longer exists, so the step exited 1 before Gradle ran. The wrapper-validation step passed
   on that run. Fix: removed the action and call the runner's preinstalled `$ANDROID_HOME/cmdline-tools/latest`
   sdkmanager directly to accept licenses and install the three packages. **Not yet verified by a new run.**
+- **Second CI run got past the SDK step and failed in Kotlin compilation.** Gradle ran `:core:design-system:compileDebugKotlin`
+  and reported three `Unresolved reference 'clip'` errors in `Components.kt`. `clip` is in
+  `androidx.compose.ui.draw`, not `androidx.compose.ui`. Fixed the import. Other modules have not been compiled yet,
+  because the build stops at the first failing module. **Not yet verified by a new run.**
 
 ## Build risks to check first in the CI log
 
